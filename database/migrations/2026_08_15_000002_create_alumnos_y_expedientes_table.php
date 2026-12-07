@@ -14,12 +14,13 @@ return new class extends Migration
             $table->string('curp', 18)->nullable()->unique();
             $table->enum('estatus_general', ['ACTIVO', 'EGRESADO_SECUNDARIA', 'ARCHIVO_MUERTO'])->default('ACTIVO');
             $table->timestamps();
+            $table->softDeletes();
         });
 
         Schema::create('expedientes_ciclo', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('alumno_id')->constrained('alumnos')->onDelete('cascade');
-            $table->foreignId('ciclo_id')->constrained('ciclos_escolares')->onDelete('cascade');
+            $table->foreignId('alumno_id')->constrained('alumnos')->restrictOnDelete();
+            $table->foreignId('ciclo_id')->constrained('ciclos_escolares')->restrictOnDelete();
             $table->string('grado_grupo', 10); // Ej: 2-A
             $table->string('docente_titular', 120);
             $table->string('diagnostico', 150); // TEA, TDAH, etc.
@@ -32,6 +33,9 @@ return new class extends Migration
             $table->enum('prioridad', ['ALTA', 'SEGUIMIENTO'])->default('SEGUIMIENTO');
             $table->enum('estado_ciclo', ['ACTIVO', 'PROMOVIDO', 'REPETIDOR', 'SECUNDARIA', 'ARCHIVO_MUERTO'])->default('ACTIVO');
             $table->timestamps();
+            $table->softDeletes();
+
+            $table->unique(['alumno_id', 'ciclo_id'], 'uk_expedientes_alumno_ciclo');
         });
     }
 

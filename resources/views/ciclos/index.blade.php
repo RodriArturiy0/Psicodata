@@ -10,7 +10,7 @@
             <p class="text-sm text-slate-500 mt-1">Gestión de vigencias, historiales congelados y brincado de grado</p>
         </div>
 
-        @if($cicloActivo)
+        @if($cicloActivo && auth()->user() && auth()->user()->puedeGestionarCiclos())
             <a href="{{ route('ciclos.transicion') }}" 
                class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold shadow-sm transition flex items-center gap-2">
                 <i class="fa-solid fa-arrows-split-up-and-left"></i>
@@ -59,10 +59,12 @@
                         Estado: {{ $c->estado }}
                     </span>
 
-                    @if($c->estado === 'ACTIVO')
+                    @if($c->estado === 'ACTIVO' && auth()->user() && auth()->user()->puedeGestionarCiclos())
                         <a href="{{ route('ciclos.transicion') }}" class="text-indigo-600 font-bold hover:underline">
                             Realizar Brincado →
                         </a>
+                    @elseif($c->estado === 'ACTIVO')
+                        <span class="text-slate-400 text-[11px] italic">Consulta vigente (Solo lectura)</span>
                     @else
                         <span class="text-slate-400 text-[11px] italic">Inmovilizado (Solo lectura)</span>
                     @endif

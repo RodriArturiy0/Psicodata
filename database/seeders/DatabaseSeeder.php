@@ -41,7 +41,7 @@ class DatabaseSeeder extends Seeder
         );
 
         // 3. Directora de Primaria - Solo Lectura (Consulta de expedientes, reportes e informes)
-        $damaris = User::updateOrCreate(
+        User::updateOrCreate(
             ['email' => 'damarismorales@colegiopaidoscampeche.edu.mx'],
             [
                 'name' => 'Damaris Morales Bastarrachea',
@@ -85,7 +85,7 @@ class DatabaseSeeder extends Seeder
         );
 
         // 2. Accesos Técnicos y de Prueba
-        $docente = User::updateOrCreate(
+        User::updateOrCreate(
             ['email' => 'docente@colegiopaidoscampeche.edu.mx'],
             [
                 'name' => 'Mtra. Docente Titular',
@@ -96,7 +96,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        $admin = User::updateOrCreate(
+        User::updateOrCreate(
             ['email' => 'admin@colegiopaidoscampeche.edu.mx'],
             [
                 'name' => 'Administración de TI',
@@ -108,7 +108,7 @@ class DatabaseSeeder extends Seeder
         );
 
         // Alias para compatibilidad hacia atrás
-        $psico = User::updateOrCreate(
+        User::updateOrCreate(
             ['email' => 'psicopedagogia@colegiopaidoscampeche.edu.mx'],
             [
                 'name' => 'Psicopedagogía Paidos',
@@ -119,7 +119,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        $direccion = User::updateOrCreate(
+        User::updateOrCreate(
             ['email' => 'direccion@colegiopaidoscampeche.edu.mx'],
             [
                 'name' => 'Dirección General Paidos',

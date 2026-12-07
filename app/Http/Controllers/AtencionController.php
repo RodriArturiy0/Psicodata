@@ -13,12 +13,7 @@ class AtencionController extends Controller
     public function create(Request $request)
     {
         $expedienteId = $request->get('expediente_id');
-
-        // Optimización Eager Loading with('alumno')
-        $expedientes = ExpedienteCiclo::with('alumno')
-            ->where('estado_ciclo', 'ACTIVO')
-            ->orderBy('grado_grupo')
-            ->get();
+        $expedientes = $this->obtenerExpedientesActivos();
 
         return view('atenciones.create', compact('expedientes', 'expedienteId'));
     }
@@ -36,12 +31,7 @@ class AtencionController extends Controller
     public function createMovilAula(Request $request)
     {
         $expedienteId = $request->get('expediente_id');
-
-        // Optimización Eager Loading with('alumno')
-        $expedientes = ExpedienteCiclo::with('alumno')
-            ->where('estado_ciclo', 'ACTIVO')
-            ->orderBy('grado_grupo')
-            ->get();
+        $expedientes = $this->obtenerExpedientesActivos();
 
         // Categorías rápidas para selección ágil táctil en el aula
         $chipsConducta = [
@@ -63,7 +53,7 @@ class AtencionController extends Controller
         $data['tipo_atencion'] = 'AULA';
         $data['participantes'] = $request->input('participantes', 'Docente titular y grupo');
 
-        $evento = AtencionEvento::create($data);
+        AtencionEvento::create($data);
 
         $accionSiguiente = $request->input('accion_siguiente', 'seguir_aula');
 
@@ -74,5 +64,13 @@ class AtencionController extends Controller
 
         return redirect()->route('atenciones.movil.aula')
             ->with('success', '¡Observación en aula guardada exitosamente! Puedes registrar la siguiente.');
+    }
+
+    private function obtenerExpedientesActivos()
+    {
+        return ExpedienteCiclo::with('alumno')
+            ->where('estado_ciclo', 'ACTIVO')
+            ->orderBy('grado_grupo')
+            ->get();
     }
 }

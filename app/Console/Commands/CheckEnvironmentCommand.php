@@ -86,7 +86,7 @@ class CheckEnvironmentCommand extends Command
             $this->error("✗ La carpeta storage/ no cuenta con permisos de escritura.");
         }
 
-        return $nubeDetectada ? Command::SUCCESS : Command::SUCCESS;
+        return Command::SUCCESS;
     }
 }
 

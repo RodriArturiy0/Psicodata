@@ -4,13 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Acceso Restringido - PsicoData Colegio Paidos</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; }
-    </style>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-slate-50 min-h-screen flex items-center justify-center p-4">
+<body class="font-sans bg-slate-50 min-h-screen flex items-center justify-center p-4">
     <div class="max-w-xl w-full bg-white rounded-3xl shadow-xl border border-rose-100 overflow-hidden">
         <div class="bg-gradient-to-r from-rose-600 to-amber-600 p-8 text-white text-center">
             <div class="w-20 h-20 bg-white/20 backdrop-blur rounded-2xl flex items-center justify-center mx-auto mb-4 border border-white/30">

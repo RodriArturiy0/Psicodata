@@ -4,16 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PsicoData - Colegio Paidos</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-slate-50 font-sans text-slate-800 flex min-h-screen">
     @php
         $usuarioActual = auth()->user();
         $esDocente = $usuarioActual && $usuarioActual->esDocente();
-        $puedeVerExpedientes = !$usuarioActual || $usuarioActual->puedeVerExpedientes();
-        $puedeEditarExpedientes = $usuarioActual && $usuarioActual->puedeEditarExpedientes();
-        $puedeRespaldar = !$usuarioActual || $usuarioActual->puedeGenerarRespaldos();
+        $puedeVerExpedientes = $usuarioActual && $usuarioActual->puedeVerExpedientes();
+        $puedeRegistrarAtenciones = $usuarioActual && $usuarioActual->puedeRegistrarAtenciones();
+        $puedeRespaldar = $usuarioActual && $usuarioActual->puedeGenerarRespaldos();
     @endphp
 
     <!-- Barra Lateral de Navegación (Escritorio / Tablet grande) -->
@@ -61,7 +60,7 @@
                         <span>Ciclos y Brincado</span>
                     </a>
 
-                    @if($puedeEditarExpedientes)
+                    @if($puedeRegistrarAtenciones)
                         <a href="{{ route('atenciones.create') }}" class="flex items-center space-x-3 px-4 py-3 rounded-xl {{ request()->routeIs('atenciones.create') ? 'bg-indigo-900 text-white' : 'text-indigo-200 hover:bg-indigo-900/40' }} transition">
                             <i class="fa-solid fa-notes-medical w-5 text-indigo-400"></i>
                             <span>+ Intervención</span>
@@ -201,7 +200,7 @@
                 <span class="text-[10px] mt-0.5">Expedientes</span>
             </a>
 
-            @if($puedeEditarExpedientes)
+            @if($puedeRegistrarAtenciones)
                 <!-- Botón Central Destacado: Modo Aula -->
                 <a href="{{ route('atenciones.movil.aula') }}" class="flex flex-col items-center text-amber-600 font-bold text-xs -mt-5">
                     <div class="w-12 h-12 rounded-full bg-gradient-to-tr from-amber-500 to-amber-400 text-white flex items-center justify-center shadow-lg shadow-amber-500/30 border-2 border-white transition active:scale-95">

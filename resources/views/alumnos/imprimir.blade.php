@@ -3,8 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Expediente {{ $expediente->alumno->nombre_completo }} - Colegio Paidos</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         @page {
             size: letter;

@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\CicloEscolar;
 use App\Models\ExpedienteCiclo;
@@ -93,25 +92,7 @@ class CicloController extends Controller
                     $nuevoDocente = !empty($config['nuevo_docente']) ? $config['nuevo_docente'] : 'Por asignar';
 
                     // Heredar expediente clínico intacto en el nuevo ciclo
-                    ExpedienteCiclo::create([
-                        'alumno_id' => $expedienteViejo->alumno_id,
-                        'ciclo_id' => $nuevoCiclo->id,
-                        'grado_grupo' => $nuevoGrado,
-                        'docente_titular' => $nuevoDocente,
-                        'canalizado_por' => $expedienteViejo->canalizado_por,
-                        'fecha_ingreso_programa' => $expedienteViejo->fecha_ingreso_programa,
-                        'diagnostico' => $expedienteViejo->diagnostico,
-                        'area_atencion' => $expedienteViejo->area_atencion,
-                        'tiene_valoracion_fisica' => $expedienteViejo->tiene_valoracion_fisica,
-                        'tratamiento_farmacologico' => $expedienteViejo->tratamiento_farmacologico,
-                        'detalle_farmaco' => $expedienteViejo->detalle_farmaco,
-                        'requiere_adecuaciones' => $expedienteViejo->requiere_adecuaciones,
-                        'detalle_adecuaciones' => $expedienteViejo->detalle_adecuaciones,
-                        'compromisos_familia' => $expedienteViejo->compromisos_familia,
-                        'especialista_externo' => $expedienteViejo->especialista_externo,
-                        'prioridad' => $expedienteViejo->prioridad,
-                        'estado_ciclo' => 'ACTIVO'
-                    ]);
+                    $this->heredarExpediente($expedienteViejo, $nuevoCiclo->id, $nuevoGrado, $nuevoDocente);
 
                     $conteos['promovidos']++;
 
@@ -121,25 +102,7 @@ class CicloController extends Controller
 
                     $nuevoDocente = !empty($config['nuevo_docente']) ? $config['nuevo_docente'] : 'Por asignar';
 
-                    ExpedienteCiclo::create([
-                        'alumno_id' => $expedienteViejo->alumno_id,
-                        'ciclo_id' => $nuevoCiclo->id,
-                        'grado_grupo' => $expedienteViejo->grado_grupo, // Mismo grado
-                        'docente_titular' => $nuevoDocente,
-                        'canalizado_por' => $expedienteViejo->canalizado_por,
-                        'fecha_ingreso_programa' => $expedienteViejo->fecha_ingreso_programa,
-                        'diagnostico' => $expedienteViejo->diagnostico,
-                        'area_atencion' => $expedienteViejo->area_atencion,
-                        'tiene_valoracion_fisica' => $expedienteViejo->tiene_valoracion_fisica,
-                        'tratamiento_farmacologico' => $expedienteViejo->tratamiento_farmacologico,
-                        'detalle_farmaco' => $expedienteViejo->detalle_farmaco,
-                        'requiere_adecuaciones' => $expedienteViejo->requiere_adecuaciones,
-                        'detalle_adecuaciones' => $expedienteViejo->detalle_adecuaciones,
-                        'compromisos_familia' => $expedienteViejo->compromisos_familia,
-                        'especialista_externo' => $expedienteViejo->especialista_externo,
-                        'prioridad' => $expedienteViejo->prioridad,
-                        'estado_ciclo' => 'ACTIVO'
-                    ]);
+                    $this->heredarExpediente($expedienteViejo, $nuevoCiclo->id, $expedienteViejo->grado_grupo, $nuevoDocente);
 
                     $conteos['repetidores']++;
 
@@ -163,6 +126,29 @@ class CicloController extends Controller
                    "{$conteos['secundaria']} egresados a secundaria y {$conteos['archivo_muerto']} enviados a archivo muerto.";
 
         return redirect()->route('alumnos.index')->with('success', $resumen);
+    }
+
+    private function heredarExpediente(ExpedienteCiclo $expedienteViejo, int $nuevoCicloId, string $gradoGrupo, string $docenteTitular): ExpedienteCiclo
+    {
+        return ExpedienteCiclo::create([
+            'alumno_id' => $expedienteViejo->alumno_id,
+            'ciclo_id' => $nuevoCicloId,
+            'grado_grupo' => $gradoGrupo,
+            'docente_titular' => $docenteTitular,
+            'canalizado_por' => $expedienteViejo->canalizado_por,
+            'fecha_ingreso_programa' => $expedienteViejo->fecha_ingreso_programa,
+            'diagnostico' => $expedienteViejo->diagnostico,
+            'area_atencion' => $expedienteViejo->area_atencion,
+            'tiene_valoracion_fisica' => $expedienteViejo->tiene_valoracion_fisica,
+            'tratamiento_farmacologico' => $expedienteViejo->tratamiento_farmacologico,
+            'detalle_farmaco' => $expedienteViejo->detalle_farmaco,
+            'requiere_adecuaciones' => $expedienteViejo->requiere_adecuaciones,
+            'detalle_adecuaciones' => $expedienteViejo->detalle_adecuaciones,
+            'compromisos_familia' => $expedienteViejo->compromisos_familia,
+            'especialista_externo' => $expedienteViejo->especialista_externo,
+            'prioridad' => $expedienteViejo->prioridad,
+            'estado_ciclo' => 'ACTIVO',
+        ]);
     }
 
     private function calcularSiguienteGrado(string $gradoGrupo): string

@@ -529,4 +529,102 @@ class ExampleTest extends TestCase
         $responseLogin->assertDontSee('paidos2026'); // La contraseña NO debe venir prellenada
         $responseLogin->assertDontSee('switch.role'); // NO debe haber botones de auto-login
     }
+
+    public function test_middleware_rbac_granular_restringe_escritura_a_direccion_y_atenciones_a_admin(): void
+    {
+        $data = $this->crearDatosBase();
+        $exp = $data['expediente'];
+
+        $direccion = User::create([
+            'name' => 'Mtra. Damaris Dirección',
+            'email' => 'direccion.test@colegiopaidoscampeche.edu.mx',
+            'password' => bcrypt('password'),
+            'rol' => 'DIRECCION',
+            'cargo' => 'Directora de Primaria',
+            'activo' => true,
+        ]);
+
+        $admin = User::create([
+            'name' => 'Ing. Admin TI',
+            'email' => 'admin.test@colegiopaidoscampeche.edu.mx',
+            'password' => bcrypt('password'),
+            'rol' => 'ADMIN',
+            'cargo' => 'Administrador de Sistemas',
+            'activo' => true,
+        ]);
+
+        // 1. DIRECCION: puede consultar pero recibe 403 en escritura, atenciones, transición y respaldos
+        $this->actingAs($direccion)->get(route('alumnos.index'))->assertStatus(200);
+        $this->actingAs($direccion)->get(route('alumnos.show', $exp->id))->assertStatus(200);
+        $this->actingAs($direccion)->get(route('ciclos.index'))->assertStatus(200);
+
+        $this->actingAs($direccion)->get(route('alumnos.create'))->assertStatus(403);
+        $this->actingAs($direccion)->post(route('alumnos.store'), [])->assertStatus(403);
+        $this->actingAs($direccion)->get(route('alumnos.edit', $exp->id))->assertStatus(403);
+        $this->actingAs($direccion)->put(route('alumnos.update', $exp->id), [])->assertStatus(403);
+        $this->actingAs($direccion)->patch(route('alumnos.baja', $exp->id), [])->assertStatus(403);
+        $this->actingAs($direccion)->get(route('atenciones.create'))->assertStatus(403);
+        $this->actingAs($direccion)->post(route('atenciones.store'), [])->assertStatus(403);
+        $this->actingAs($direccion)->get(route('atenciones.movil.aula'))->assertStatus(403);
+        $this->actingAs($direccion)->post(route('atenciones.movil.store'), [])->assertStatus(403);
+        $this->actingAs($direccion)->get(route('ciclos.transicion'))->assertStatus(403);
+        $this->actingAs($direccion)->post(route('ciclos.transicion.store'), [])->assertStatus(403);
+        $this->actingAs($direccion)->get(route('respaldos.index'))->assertStatus(403);
+        $this->actingAs($direccion)->post(route('respaldos.crear'))->assertStatus(403);
+        $this->actingAs($direccion)->delete(route('respaldos.eliminar', 'fake.sql'))->assertStatus(403);
+
+        // 2. ADMIN: puede editar expedientes, gestionar ciclos y respaldos, pero recibe 403 en notas clínicas/aula
+        $this->actingAs($admin)->get(route('alumnos.create'))->assertStatus(200);
+        $this->actingAs($admin)->get(route('ciclos.transicion'))->assertStatus(200);
+        $this->actingAs($admin)->get(route('respaldos.index'))->assertStatus(200);
+
+        $this->actingAs($admin)->get(route('atenciones.create'))->assertStatus(403);
+        $this->actingAs($admin)->post(route('atenciones.store'), [])->assertStatus(403);
+        $this->actingAs($admin)->get(route('atenciones.movil.aula'))->assertStatus(403);
+        $this->actingAs($admin)->post(route('atenciones.movil.store'), [])->assertStatus(403);
+    }
+
+    public function test_integridad_bd_unicidad_compuesta_y_bloqueo_de_borrado_fisico(): void
+    {
+        $data = $this->crearDatosBase();
+
+        // 1. OBS-05: UNIQUE(alumno_id, ciclo_id) impide crear expediente duplicado en el mismo ciclo
+        $this->expectException(\Illuminate\Database\QueryException::class);
+        ExpedienteCiclo::create([
+            'alumno_id' => $data['alumno']->id,
+            'ciclo_id' => $data['ciclo']->id,
+            'grado_grupo' => '2-B',
+            'docente_titular' => 'Mtra. Duplicado',
+            'diagnostico' => 'TDAH',
+            'prioridad' => 'SEGUIMIENTO',
+            'estado_ciclo' => 'ACTIVO',
+        ]);
+    }
+
+    public function test_integridad_bd_on_delete_restrict_y_relaciones_orm(): void
+    {
+        $data = $this->crearDatosBase();
+        $user = Auth::user();
+
+        $atencion = AtencionEvento::create([
+            'expediente_ciclo_id' => $data['expediente']->id,
+            'user_id' => $user->id,
+            'tipo_atencion' => 'AULA',
+            'fecha_hora' => now(),
+            'motivo' => 'Verificación ORM',
+            'observaciones' => 'Prueba de relaciones User <-> AtencionEvento',
+        ]);
+
+        // OBS-09: Verificar relaciones ORM bidireccionales
+        $this->assertEquals($user->id, $atencion->user->id);
+        $this->assertTrue($user->atenciones->contains('id', $atencion->id));
+
+        // OBS-04: Verificar ON DELETE RESTRICT a nivel motor de base de datos
+        if (\Illuminate\Support\Facades\DB::getDriverName() === 'sqlite') {
+            \Illuminate\Support\Facades\DB::statement('PRAGMA foreign_keys = ON');
+        }
+
+        $this->expectException(\Illuminate\Database\QueryException::class);
+        \Illuminate\Support\Facades\DB::table('alumnos')->where('id', $data['alumno']->id)->delete();
+    }
 }

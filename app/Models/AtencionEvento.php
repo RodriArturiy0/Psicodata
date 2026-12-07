@@ -20,4 +20,9 @@ class AtencionEvento extends Model
     {
         return $this->belongsTo(ExpedienteCiclo::class, 'expediente_ciclo_id');
     }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
 }

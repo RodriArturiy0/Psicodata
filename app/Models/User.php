@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -123,18 +122,36 @@ class User extends Authenticatable
     }
 
     /**
-     * Permite gestionar ciclos escolares y brincado de grado.
+     * Solo Psicopedagogía puede registrar notas clínicas e intervenciones en aula.
+     */
+    public function puedeRegistrarAtenciones(): bool
+    {
+        return $this->esPsicopedagogia();
+    }
+
+    /**
+     * Permite ejecutar transición de ciclos escolares y brincado de grado.
+     * Restringido a Psicopedagogía y Administrador (Dirección es solo lectura).
      */
     public function puedeGestionarCiclos(): bool
     {
-        return in_array($this->rol, ['PSICOPEDAGOGIA', 'DIRECCION', 'ADMIN']);
+        return in_array($this->rol, ['PSICOPEDAGOGIA', 'ADMIN']);
     }
 
     /**
      * Permite gestionar copias de seguridad locales (mysqldump).
+     * Restringido a Psicopedagogía y Administrador (Dirección es solo lectura).
      */
     public function puedeGenerarRespaldos(): bool
     {
-        return in_array($this->rol, ['PSICOPEDAGOGIA', 'DIRECCION', 'ADMIN']);
+        return in_array($this->rol, ['PSICOPEDAGOGIA', 'ADMIN']);
+    }
+
+    /**
+     * Relación ORM: Intervenciones y notas clínicas registradas por este usuario.
+     */
+    public function atenciones()
+    {
+        return $this->hasMany(AtencionEvento::class, 'user_id');
     }
 }

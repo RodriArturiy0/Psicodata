@@ -4,7 +4,7 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Log;
+use Symfony\Component\Process\Process;
 use Carbon\Carbon;
 
 class DatabaseBackupCommand extends Command
@@ -54,21 +54,38 @@ class DatabaseBackupCommand extends Command
             $username = $config['username'];
             $password = $config['password'];
 
-            // Opciones seguras para MariaDB / MySQL
-            // --single-transaction evita bloqueos de tablas InnoDB durante el respaldo
-            // --routines y --triggers preservan la integridad de la base de datos
-            $passwordPart = $password ? "--password=\"{$password}\"" : "";
-            $cmd = "mysqldump --host=\"{$host}\" --port=\"{$port}\" --user=\"{$username}\" {$passwordPart} --single-transaction --quick --routines --triggers \"{$database}\" > \"{$filePath}\" 2>&1";
+            // Opciones seguras para MariaDB / MySQL:
+            // - Credenciales leídas dinámicamente desde config/database.php (.env).
+            // - Contraseña transferida únicamente mediante variable de entorno MYSQL_PWD del subproceso
+            //   (nunca expuesta en la línea de comandos ni en el historial de procesos del sistema).
+            // - --single-transaction evita bloqueos de tablas InnoDB durante el respaldo.
+            // - --routines y --triggers preservan la integridad lógica de la base de datos.
+            $args = [
+                'mysqldump',
+                '--host=' . $host,
+                '--port=' . $port,
+                '--user=' . $username,
+                '--single-transaction',
+                '--quick',
+                '--routines',
+                '--triggers',
+                '--result-file=' . $filePath,
+                $database,
+            ];
 
-            $output = [];
-            $exitCode = 0;
-            exec($cmd, $output, $exitCode);
+            $env = $_ENV;
+            if (!empty($password)) {
+                $env['MYSQL_PWD'] = $password;
+            }
 
-            if ($exitCode === 0 && File::exists($filePath) && File::size($filePath) > 0) {
+            $process = new Process($args, null, $env, null, 300);
+            $process->run();
+
+            if ($process->isSuccessful() && File::exists($filePath) && File::size($filePath) > 0) {
                 $success = true;
             } else {
                 // Si mysqldump falla (por ejemplo en CLI de prueba o path de sistema), reportar
-                $errorMsg = implode("\n", $output);
+                $errorMsg = trim($process->getErrorOutput() ?: $process->getOutput());
                 $this->warn("Aviso al ejecutar mysqldump: {$errorMsg}");
                 // Fallback de exportación estructurada SQL para garantizar la persistencia del archivo
                 $success = $this->fallbackSqlDump($filePath);

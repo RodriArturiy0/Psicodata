@@ -1,59 +1,122 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# PsicoData — Sistema de Gestión Psicopedagógica y Seguimiento Clínico (v1.1.0)
+**Colegio Paidos Campeche — Departamento de Psicopedagogía (Nivel Primaria)**
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+[![Laravel 12](https://img.shields.io/badge/Laravel-12.69.3-FF2D20?style=flat&logo=laravel)](https://laravel.com)
+[![PHP 8.2+](https://img.shields.io/badge/PHP-8.2%2B-777BB4?style=flat&logo=php)](https://php.net)
+[![MariaDB](https://img.shields.io/badge/MariaDB-10.4%2B-003545?style=flat&logo=mariadb)](https://mariadb.org)
+[![Tailwind CSS 4 Local](https://img.shields.io/badge/TailwindCSS-4.3.5%20Local-38B2AC?style=flat&logo=tailwind-css)](https://tailwindcss.com)
+[![Offline LAN](https://img.shields.io/badge/Operaci%C3%B3n-100%25%20Offline%20LAN-1E3A8A)](docs/Rodrigo/DEPENDENCIAS.md)
+[![Tests Passing](https://img.shields.io/badge/Tests-16%20Passed%20(138%20Assertions)-success)](tests/Feature/ExampleTest.php)
 
-## About Laravel
+PsicoData es una plataforma web MVC monolítica desarrollada a la medida para centralizar, digitalizar y automatizar la gestión de expedientes psicopedagógicos, el registro táctil de intervenciones en aula y el cómputo mensual de métricas SEP. Opera **100% en intranet local (LAN)** sin depender de internet ni CDNs externos.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 📋 Requisitos del Servidor
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+* **Sistema Operativo:** Windows 10/11 Pro o Windows Server (con IP fija en LAN, ej. `192.168.1.150`)
+* **XAMPP:** Apache 2.4+, PHP 8.2+ y MariaDB 10.4+ (configurados como servicios automáticos de Windows)
+* **Gestor PHP:** Composer 2.7+
+* **Compilación Frontend:** Node.js 20+ y npm (para generar el paquete local `public/build/`)
+* **Control de Versiones:** Git 2.40+
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## 🚀 Guía de Despliegue en Producción (Apache VirtualHost + XAMPP)
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### 1. Clonar el Repositorio e Instalar Dependencias PHP
+```bash
+git clone https://github.com/RodriArturiy0/Psicodata.git C:\psicodata
+cd C:\psicodata
+composer install --no-dev --optimize-autoloader
+```
 
-## Laravel Sponsors
+### 2. Compilar Activos Locales (Tailwind CSS, FontAwesome y Fuentes — Cero CDNs)
+```bash
+npm ci
+npm run build
+```
+> Todos los estilos, iconos y fuentes quedan compilados en `public/build/`. Una vez ejecutado este paso, el sistema opera al 100% incluso con el cable de internet desconectado (**RN-05**).
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### 3. Configurar el Archivo de Entorno Endurecido (`.env`)
+```powershell
+copy .env.example .env
+php artisan key:generate
+```
+Verifica en `.env` los parámetros obligatorios de producción:
+```env
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=http://192.168.1.150
+LOG_LEVEL=warning
 
-### Premium Partners
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=psicodata_db
+DB_USERNAME=psicodata_user
+DB_PASSWORD=TU_CONTRASENA_SEGURA
+```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+### 4. Crear la Base de Datos y Usuario MariaDB Dedicado
+Ejecuta el script incluido en [`deploy/init_mariadb_produccion.sql`](deploy/init_mariadb_produccion.sql) (reemplazando antes la contraseña) para evitar operar con la cuenta `root`:
+```sql
+CREATE DATABASE IF NOT EXISTS `psicodata_db` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER IF NOT EXISTS 'psicodata_user'@'127.0.0.1' IDENTIFIED BY 'Reemplazar_Por_Contrasena_Segura_2026!';
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES, TRIGGER, LOCK TABLES, SHOW VIEW
+    ON `psicodata_db`.* TO 'psicodata_user'@'127.0.0.1';
+FLUSH PRIVILEGES;
+```
 
-## Contributing
+### 5. Ejecutar Migraciones, Seeders y Optimizar Cachés
+```bash
+php artisan migrate --seed --force
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 6. Configurar VirtualHost en Apache (XAMPP)
+Copia la configuración de [`deploy/httpd-vhosts-psicodata.conf`](deploy/httpd-vhosts-psicodata.conf) al final de `C:\xampp\apache\conf\extra\httpd-vhosts.conf`, asegurando que `DocumentRoot` apunte exclusivamente a `C:/psicodata/public`. Activa la casilla **Svc** de Apache y MySQL en XAMPP Control Panel para arranque automático con Windows.
 
-## Code of Conduct
+> **Nota sobre Desarrollo Local:** El comando `php artisan serve` está reservado exclusivamente para pruebas locales en máquina de desarrollo y **no debe utilizarse en producción**.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+---
 
-## Security Vulnerabilities
+## 🔐 Matriz de Roles y Control RBAC Granular
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+El enrutador (`routes/web.php`) protege cada módulo mediante middleware granulares registrados en `bootstrap/app.php` (`can.expedientes`, `can.editar.expedientes`, `can.registrar.atenciones`, `can.gestionar.ciclos`, `can.respaldos`):
 
-## License
+| Rol | Expedientes (Lectura) | Crear/Editar/Baja | Notas Clínicas y Modo Aula | Transición Ciclo y Respaldos |
+| :--- | :---: | :---: | :---: | :---: |
+| **`PSICOPEDAGOGIA`** | ✅ Sí | ✅ Sí | ✅ Sí | ✅ Sí |
+| **`DIRECCION`** | ✅ Sí *(Solo Lectura)* | ❌ 403 | ❌ 403 | ❌ 403 |
+| **`ADMIN`** | ✅ Sí | ✅ Sí | ❌ 403 | ✅ Sí |
+| **`DOCENTE`** | ❌ 403 *(RN-01)* | ❌ 403 | ❌ 403 | ❌ 403 |
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+---
+
+## 🛠️ Respaldos Seguros y Automatización en Windows
+
+* **Respaldo manual seguro (lee credenciales de `.env` vía `MYSQL_PWD` sin exponer contraseñas en CLI):**
+  ```bash
+  php artisan db:backup
+  ```
+* **Programar respaldo diario automático (23:00 h definido en `routes/console.php`) en Windows Task Scheduler (PowerShell Administrador):**
+  ```powershell
+  schtasks /Create /TN "PsicoData_Laravel_Scheduler" /SC MINUTE /MO 1 /TR "C:\xampp\php\php.exe C:\psicodata\artisan schedule:run" /RU SYSTEM /RL HIGHEST /F
+  ```
+* **Ejecutar Suite de Pruebas Automatizadas (16 pruebas, 138 aserciones):**
+  ```bash
+  php artisan test
+  ```
+
+---
+
+## 📚 Documentación y Archivos de Despliegue
+
+1. **[Documentación Técnica Integral v1.1.0 — Rodrigo (Word)](docs/Rodrigo/Documentacion_Tecnica_PsicoData_v1.1.0.docx)**
+2. **[Gestión de Dependencias y Versiones Exactas — Rodrigo](docs/Rodrigo/DEPENDENCIAS.md)**
+3. **[Configuración VirtualHost Apache (XAMPP)](deploy/httpd-vhosts-psicodata.conf)**
+4. **[Script SQL de Usuario Dedicado MariaDB](deploy/init_mariadb_produccion.sql)**
+5. **[Catálogo de Credenciales de Acceso (General)](docs/CREDENCIALES_ACCESO.md)**

@@ -31,12 +31,14 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-            @if(auth()->user() && auth()->user()->puedeEditarExpedientes())
+            @if(auth()->user() && auth()->user()->puedeRegistrarAtenciones())
                 <a href="{{ route('atenciones.create', ['expediente_id' => $expediente->id]) }}" 
                    class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-sm transition flex items-center gap-1.5">
                     <i class="fa-solid fa-plus"></i>
                     <span>+ Intervención</span>
                 </a>
+            @endif
+            @if(auth()->user() && auth()->user()->puedeEditarExpedientes())
                 <a href="{{ route('alumnos.edit', $expediente->id) }}" 
                    class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
                     <i class="fa-solid fa-pen-to-square"></i>
@@ -62,13 +64,15 @@
                 <i class="fa-solid fa-circle-exclamation text-base text-amber-600"></i>
                 <span>Este estudiante se encuentra en estado <strong>{{ $expediente->estado_ciclo }}</strong> (inactivo en las métricas de ciclo).</span>
             </div>
-            <form method="POST" action="{{ route('alumnos.reactivar', $expediente->id) }}">
-                @csrf
-                @method('PATCH')
-                <button type="submit" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold transition">
-                    Reactivar Estudiante
-                </button>
-            </form>
+            @if(auth()->user() && auth()->user()->puedeEditarExpedientes())
+                <form method="POST" action="{{ route('alumnos.reactivar', $expediente->id) }}">
+                    @csrf
+                    @method('PATCH')
+                    <button type="submit" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold transition">
+                        Reactivar Estudiante
+                    </button>
+                </form>
+            @endif
         </div>
     @endif
 

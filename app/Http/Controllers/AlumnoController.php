@@ -11,6 +11,8 @@ use App\Http\Requests\UpdateAlumnoRequest;
 
 class AlumnoController extends Controller
 {
+    private const ESTADOS_BAJA = ['ARCHIVO_MUERTO', 'SECUNDARIA', 'REPETIDOR'];
+
     public function index(Request $request)
     {
         $buscar = $request->get('buscar');
@@ -24,7 +26,7 @@ class AlumnoController extends Controller
 
         // Filtro por Estado (Pestañas)
         if ($estado === 'BAJAS') {
-            $query->whereIn('estado_ciclo', ['ARCHIVO_MUERTO', 'SECUNDARIA', 'REPETIDOR']);
+            $query->whereIn('estado_ciclo', self::ESTADOS_BAJA);
         } elseif ($estado === 'TODOS') {
             // Sin filtro de estado
         } else {
@@ -86,7 +88,7 @@ class AlumnoController extends Controller
             ->pluck('grado_grupo');
 
         $totalActivos = ExpedienteCiclo::where('estado_ciclo', 'ACTIVO')->count();
-        $totalBajas = ExpedienteCiclo::whereIn('estado_ciclo', ['ARCHIVO_MUERTO', 'SECUNDARIA', 'REPETIDOR'])->count();
+        $totalBajas = ExpedienteCiclo::whereIn('estado_ciclo', self::ESTADOS_BAJA)->count();
 
         return view('alumnos.index', compact(
             'expedientes', 'buscar', 'prioridad', 'grado', 'estado', 'orden',
@@ -218,26 +220,6 @@ class AlumnoController extends Controller
 
         return redirect()->route('alumnos.show', $expediente->id)
             ->with('success', "El expediente de {$expediente->alumno->nombre_completo} ha sido reactivado exitosamente.");
-    }
-
-    public function destroy(Request $request, $id)
-    {
-        $expediente = ExpedienteCiclo::with('alumno')->findOrFail($id);
-        $nombre = $expediente->alumno->nombre_completo;
-
-        if ($request->input('tipo_eliminacion') === 'permanente') {
-            $alumno = $expediente->alumno;
-            $expediente->delete();
-            if ($alumno->expedientes()->count() === 0) {
-                $alumno->delete();
-            }
-            return redirect()->route('alumnos.index')->with('success', "El expediente de {$nombre} fue eliminado permanentemente.");
-        }
-
-        $expediente->update(['estado_ciclo' => 'ARCHIVO_MUERTO']);
-        $expediente->alumno->update(['estatus_general' => 'ARCHIVO_MUERTO']);
-
-        return redirect()->route('alumnos.index')->with('success', "El expediente de {$nombre} fue movido a Archivo Muerto.");
     }
 
     public function imprimirExpediente($id)

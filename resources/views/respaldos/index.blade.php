@@ -27,19 +27,6 @@
         </form>
     </div>
 
-    <!-- Mensajes Flash -->
-    @if(session('success'))
-        <div class="p-4 bg-emerald-50 border-l-4 border-emerald-500 text-emerald-800 text-sm rounded-r-xl font-medium shadow-sm flex items-center justify-between">
-            <span>{{ session('success') }}</span>
-        </div>
-    @endif
-
-    @if(session('error'))
-        <div class="p-4 bg-rose-50 border-l-4 border-rose-500 text-rose-800 text-sm rounded-r-xl font-medium shadow-sm flex items-center justify-between">
-            <span>{{ session('error') }}</span>
-        </div>
-    @endif
-
     <!-- Tarjetas de Estado -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">

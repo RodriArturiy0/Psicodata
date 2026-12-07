@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('atenciones_eventos', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('expediente_ciclo_id')->constrained('expedientes_ciclo')->onDelete('cascade');
+            $table->foreignId('expediente_ciclo_id')->constrained('expedientes_ciclo')->restrictOnDelete();
             $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
             $table->enum('tipo_atencion', ['AULA', 'PADRES', 'ALUMNO', 'DOCENTE']);
             $table->dateTime('fecha_hora');

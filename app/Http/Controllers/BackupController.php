@@ -2,11 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\Auth;
 
 class BackupController extends Controller
 {
@@ -48,7 +46,7 @@ class BackupController extends Controller
     /**
      * Dispara la ejecución inmediata de la rutina de respaldo (mysqldump).
      */
-    public function crear(Request $request)
+    public function crear()
     {
         try {
             $exitCode = Artisan::call('db:backup');
